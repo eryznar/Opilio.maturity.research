@@ -1,3 +1,9 @@
+## ------------------------------------------------------------
+# PURPOSE: to load libraries and other parameters for all analysis
+
+# Author: Emily Ryznar
+
+# LIBRARIES
 library(tidyverse)
 library(odbc)
 library(DBI)

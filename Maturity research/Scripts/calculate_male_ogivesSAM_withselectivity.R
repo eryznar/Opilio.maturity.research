@@ -1,8 +1,12 @@
-# LOAD LIBS/PARAMS ---------------------------------------------------------------------------------------
+# PURPOSE: to calculate male ogives and size-at-50% maturity with selectivity
+
+# Author: Emily Ryznar
+
+# NOTES:
+# Decision points:
+
+# LOAD LIBS/PARAMS/MODELS ----
 source("./Maturity research/Scripts/load_libs_params.R")
-
-
-
 model <- readRDS("./Maturity research/Models/snowmale_sdmTMB_spVAR_noBIN_k300.rda")
 
 # Selectivity

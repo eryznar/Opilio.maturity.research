@@ -1,6 +1,15 @@
-model <- readRDS("./Maturity research/Models/snowfemale_sdmTMB_spVAR_k300.rda")
-spec.dat <- crabpack::get_specimen_data(species = "SNOW", region = "EBS", channel = "KOD")
+# PURPOSE: to calculate female ogives and size-at-50% maturity with selectivity
 
+# Author: Emily Ryznar
+
+# NOTES:
+# Decision points:
+
+# LOAD LIBS/PARAMS/MODELS ----
+source("./Maturity research/Scripts/load_libs_params.R")
+model <- readRDS("./Maturity research/Models/snowfemale_sdmTMB_spVAR_k300.rda")
+
+# Apply selectivity ----
 # Selectivity
 sel <- read.csv("./Maturity research/Data/bsfrf_sel_dat.csv") %>%
   rename(SEL = selectivity, SIZE_5MM = size) %>%
@@ -9,7 +18,7 @@ sel <- read.csv("./Maturity research/Data/bsfrf_sel_dat.csv") %>%
 s.gam <- gam(SEL ~ s(SIZE_5MM, k = 5), data = sel, family = Gamma(link = "log"))
 
 # filter specimen data by year and transform to sdmTMB coordinates
-spec.dat$specimen %>%
+readRDS("./Maturity research/Data/snow_survey_specimenEBS.rda")$specimen %>%
   filter(SHELL_CONDITION == 2, SEX == 2) %>%
   mutate(BIN_5MM = cut_width(SIZE_1MM, width = 5, center = 2.5, closed = "left", dig.lab = 4),
          BIN2 = BIN_5MM) %>%

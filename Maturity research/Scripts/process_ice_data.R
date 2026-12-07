@@ -1,6 +1,16 @@
+# PURPOSE: to download and process ERA5 ice data 
 
+# Author: Emily Ryznar
+
+# NOTES:
+# Decision points:
+
+
+# LOAD LIBS/PARAMS 
 source("./Maturity research/Scripts/load_libs_params.R")
 
+# PROCESS
+# 1) Break down years for processing, file size is too large for all years at once
 ice.years <- 1980:1988
 ice.years <-1989:2000
 ice.years <- 2001:2013
