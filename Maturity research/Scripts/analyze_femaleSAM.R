@@ -1041,7 +1041,7 @@ effect.plot <- ggplot(sm.dat, aes(x = value, y = .estimate)) +
 
 effect.plot.labeled <-  cowplot::ggdraw(effect.plot) +
   cowplot::draw_plot_label(
-    label = c("A", "B"),
+    label = c("a", "b"),
     x = c(0.125, 0.56),
     y = c(0.9, 0.9),
     hjust = 1,

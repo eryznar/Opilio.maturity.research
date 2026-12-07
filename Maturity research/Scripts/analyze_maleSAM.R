@@ -565,7 +565,7 @@ effect.plot <- ggplot(sm.dat, aes(x = value, y = .estimate)) +
 
 effect.plot.labeled <-  cowplot::ggdraw(effect.plot) +
   cowplot::draw_plot_label(
-    label = c("A", "B"),
+    label = c("a", "b"),
     x = c(0.135, 0.57),
     y = c(0.9, 0.9),
     hjust = 1,
@@ -966,7 +966,7 @@ ggplot(preds, aes(x = LG_ABUND_avg2, y = EXP_RATE_avg2)) +
 
 fig_labeled <- (
   (cbund / int) +
-    plot_annotation(tag_levels = "A")
+    plot_annotation(tag_levels = "a")
 ) &
   theme(
     plot.tag = element_text(

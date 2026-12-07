@@ -130,7 +130,7 @@ combined_plot <- (
 
 # Add one letter immediately to the left of each facet strip
 label_positions <- data.frame(
-  label = c("A", "B", "C", "D"),
+  label = c("a", "b", "c", "d"),
   x = c(0.15, 0.61, 0.15, 0.618),
   y = c(0.975, 0.975, 0.53, 0.53)
 )
@@ -715,7 +715,7 @@ fig1_untagged <- (
 # Position all letters on the completed figure
 # Coordinates are starting values based on your screenshot
 label_positions <- data.frame(
-  label = c("A", "B", "C", "D", "E"),
+  label = c("a", "b", "c", "d", "e"),
   x = c(0.125, 0.12, 0.12, 0.58, 0.58),
   y = c(0.92, 0.49, 0.31, 0.962, 0.54)
 )
