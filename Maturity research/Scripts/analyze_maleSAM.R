@@ -1,5 +1,5 @@
 ## ------------------------------------------------------------
-# PURPOSE: to analyze maturity patterns in relation to biological and environmental drivers
+# PURPOSE: to analyze male maturity patterns in relation to biological and environmental drivers
 
 # Author: Emily Ryznar
 
