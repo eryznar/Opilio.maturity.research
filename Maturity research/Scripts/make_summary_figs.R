@@ -35,23 +35,26 @@ ann_df <- data.frame(
 
 ggplot(SAM.dat, aes(YEAR, SAM)) +
   geom_line() +
-  geom_point() +
+  geom_point(size = 0.6) +
   ylab("Size-at-50% maturity (mm)")+
   xlab("Year")+
-  geom_smooth(method = "lm", fill = "cadetblue", color = "cadetblue", alpha = 0.2) +
+  geom_smooth(method = "lm", fill = "cadetblue", color = "cadetblue", alpha = 0.2, linewidth = 0.8) +
   facet_wrap(~ factor(sex, levels = c("Male", "Female")),
              scales = "free_y", nrow = 1) +
   geom_text(data = ann_df,
             aes(x = x, y = y, label = lab),
-            size = 5,
+            size = 2,
             parse = TRUE) +
   theme_bw()+
   #ggtitle("Size-at-50% maturity")+
-  theme(axis.text.y = element_text(size = 14),
+  theme(axis.text.y = element_text(size = 6),
         axis.text.x = element_blank(),
-        axis.title.y = element_text(size = 14),
+        axis.title.y = element_text(size = 6),
         axis.title.x = element_blank(),
-        strip.text = element_text(size = 14)) -> SAM.plot
+        # Shorter facet strips
+        strip.text.x = element_text(
+          size = 6,
+          margin = margin(t = 2, b = 2, unit = "pt"))) -> SAM.plot
 
 #ggsave("./Maturity research/Figures/SNOW_SAM_timeseries.png", width = 8, height = 7)
 
@@ -94,32 +97,60 @@ prop.dat <- bind_rows(m.prop.dat, f.prop.dat)
 
 ggplot(prop.dat, aes(YEAR, value)) +
   geom_line() +
-  geom_point() +
+  geom_point(size = 0.6) +
   ylab("Proportion")+
   xlab("Year")+
-  geom_smooth(method = "lm", fill = "cadetblue", color = "cadetblue", alpha = 0.2) +
+  geom_smooth(method = "lm", fill = "cadetblue", color = "cadetblue", alpha = 0.2, linewidth = 0.8) +
   facet_wrap(~ factor(cat, levels = c("Males maturing ≥101 mm", "Mature females 55-65 mm")),
              scales = "free_y", nrow = 1) +
   geom_text(data = ann_df,
             aes(x = x, y = y, label = lab),
-            size = 5,
+            size = 2,
             parse = TRUE) +
   theme_bw()+
   #ggtitle("Proportion mature")+
-  theme(axis.text = element_text(size = 14),
-        axis.title = element_text(size = 14),
-        strip.text = element_text(size = 14)) -> pmat.plot
+  theme(axis.text = element_text(size = 6),
+        axis.title = element_text(size = 6),
+        # Shorter facet strips
+        strip.text.x = element_text(
+          size = 6,
+          margin = margin(t = 2, b = 2, unit = "pt")
+        )) -> pmat.plot
 
 #ggsave("./Maturity research/Figures/SNOW_PMAT_timeseries.png", width = 8, height = 7)        
 
-# Join SAM and pmat plots
-(SAM.plot +plot_annotation(tag_levels = "A"))/(pmat.plot +
-  plot_annotation(tag_levels = "A")) &
-  theme(plot.tag = element_text(size = 17, face = "bold"),
-    plot.tag.position = c(0.06, 0.98), 
-    axis.text = element_text(size = 13))
+combined_plot <- (
+  SAM.plot / pmat.plot
+) &
+  theme(
+    plot.tag = element_blank(),
+    axis.text = element_text(size = 7),
+    plot.margin = margin(t = 0, r = 3, b = 3, l = 3, unit = "pt")
+  )
 
-ggsave("./Maturity research/Figures/SNOW_PMAT&SAM_timeseries.png", width = 8, height = 6)        
+# Add one letter immediately to the left of each facet strip
+label_positions <- data.frame(
+  label = c("A", "B", "C", "D"),
+  x = c(0.15, 0.61, 0.15, 0.618),
+  y = c(0.975, 0.975, 0.53, 0.53)
+)
+
+fig_timeseries <- cowplot::ggdraw(combined_plot) +
+  cowplot::draw_plot_label(
+    label = label_positions$label,
+    x = label_positions$x,
+    y = label_positions$y,
+    hjust = 1,
+    vjust = 0.5,
+    size = 7,
+    fontface = "bold"
+  )
+
+fig_timeseries
+
+ggsave("./Maturity research/Figures/SNOW_PMAT&SAM_timeseries.tiff",
+       width = 85, height = 63.75,
+       units = "mm", dpi = 1201, compression = "lzw")        
 
 # MALE SAM BEST MODEL DIAGNOSTICS AND EFFECT PLOTS----
 mod <- readRDS("./Maturity research/Models/SNOW_maleSAM_gamm.rda")
@@ -373,7 +404,7 @@ data.frame(x = c(-178.5, -150),
 
 ## Plot 
 ggplot() +
-  geom_sf(data = region_layers$bathymetry, color=alpha("grey70")) +
+  geom_sf(data = region_layers$bathymetry, color=alpha("grey70"), linewidth = 0.2) +
   # geom_sf(data = region_layers$survey.grid, fill=NA, color=alpha("grey70"), linewidth = 1)+
   geom_sf(data = region_layers$survey.area, fill = alpha("goldenrod", alpha=0.3), size = 0) +
   geom_sf(data = region_layers$akland, fill = "grey80", size=0.1) +
@@ -389,7 +420,7 @@ ggplot() +
         legend.key.size = unit(0.65,'cm'),
         legend.background = element_blank(),
         axis.title = element_blank(),
-        axis.text = element_text(size = 12),
+        axis.text = element_text(size = 7),
         legend.text = element_text(size = 10), 
         legend.title = element_text(size = 10),
         plot.background = element_rect(fill = "white", color = NA),
@@ -480,7 +511,7 @@ df.exp <- df.dat %>%
 summary(lme(EXP_RATE ~ YEAR, data = na.omit(df.exp), random = ~ 1 | YEAR, correlation = corAR1()))
 
 ggplot(df.exp, aes(YEAR, EXP_RATE))+
-  geom_point()+
+  geom_point(size = 0.6)+
   geom_line()+
   theme_bw()+
   #geom_smooth(method = "lm")+
@@ -492,9 +523,11 @@ ggplot(df.exp, aes(YEAR, EXP_RATE))+
     ymin = -Inf, ymax = Inf,
     fill = "grey60", alpha = 0.25
   )+
-  theme(axis.text = element_text(size = 12),
-        axis.title = element_text(size = 12),
-        strip.text = element_text(size = 12)) -> exp.rate
+  theme(axis.text = element_text(size = 7),
+        axis.title = element_text(size = 7),
+        strip.text = element_text(size = 7),
+        panel.grid.major = element_line(linewidth = 0.2),
+        panel.grid.minor = element_line(linewidth = 0.1)) -> exp.rate
 
 
 # Ice ----
@@ -505,7 +538,7 @@ ice <- read.csv(paste0("./Maturity research/Output/ebs_ice_means_1980-", current
   filter(YEAR > 1988)
 
 ggplot(ice, aes(YEAR, ICE))+
-  geom_point()+
+  geom_point(size = 0.6)+
   geom_line()+
   #geom_errorbar(aes(ymin = ICE - se, ymax = ICE + se))+
   theme_bw()+
@@ -517,9 +550,11 @@ ggplot(ice, aes(YEAR, ICE))+
     ymin = -Inf, ymax = Inf,
     fill = "red", alpha = 0.25
   )+
-  theme(axis.text = element_text(size = 12),
-        axis.title = element_text(size = 12),
-        strip.text = element_text(size = 12)) -> ice.plot
+  theme(axis.text = element_text(size = 7),
+        axis.title = element_text(size = 7),
+        strip.text = element_text(size = 7),
+        panel.grid.major = element_line(linewidth = 0.2),
+        panel.grid.minor = element_line(linewidth = 0.1)) -> ice.plot
 
 # Male abundance plots ----
 ind.pref <-  crabpack::calc_bioabund(crab_data = spec.dat.sel, species = "SNOW", 
@@ -574,7 +609,7 @@ plot.dat <- bind_rows(all.male, ind.pref) %>%
 
 ggplot(plot.dat, aes(YEAR, ABUND)) +
   geom_line() +
-  geom_point()+
+  geom_point(size = 0.6)+
   theme_bw() +
   # scale_fill_manual(values = c("#26185F", "#0095AF"), name = "") +
   # scale_color_manual(values = c("#26185F", "#0095AF"), name = "") +
@@ -586,86 +621,14 @@ ggplot(plot.dat, aes(YEAR, ABUND)) +
     legend.justification = c("left", "top"),
     legend.background    = element_rect(fill = NA, color = NA),
     legend.title         = element_blank(),
-    axis.text            = element_text(size = 14),
-    axis.title           = element_text(size = 14),
-    strip.text           = element_text(size = 13),
-    legend.text          = element_text(size = 14)) -> male.plot
-
-ggsave("./Maturity research/Figures/male_plot_cpt.png", width = 6, height = 4)
-
-# Female abundance plots ----
-cohort <-  crabpack::calc_bioabund(crab_data = spec.dat.sel, species = "SNOW", 
-                                    size_min = 35, size_max = 45,  sex = "female", 
-                                    shell_condition = c("new_hardshell")) %>%
-  group_by(YEAR) %>%
-  reframe(ABUND = sum(ABUNDANCE)/1e6) %>% # convert to kt
-  dplyr::select(YEAR, ABUND) %>%
-  mutate(cat = "Pre-mature females (35-45mm)")
-
-
-imm_3545 <-  crabpack::calc_bioabund(crab_data = spec.dat.sel, species = "SNOW", 
-                                   size_min = 35, size_max = 45,  sex = "female", 
-                                   crab_category = c("immature_female")) %>%
-  group_by(YEAR) %>%
-  reframe(ABUND = sum(ABUNDANCE)/1e6) %>% # convert to kt
-  dplyr::select(YEAR, ABUND)
-
-imm <-  crabpack::calc_bioabund(crab_data = spec.dat.sel, species = "SNOW", 
-                                     size_min = NULL, size_max = NULL,  sex = "female", 
-                                     crab_category = c("immature_female")) %>%
-  group_by(YEAR) %>%
-  reframe(ABUND = sum(ABUNDANCE)/1e6) %>% # convert to kt
-  dplyr::select(YEAR, ABUND)
-
-all <-  crabpack::calc_bioabund(crab_data = spec.dat.sel, species = "SNOW", 
-                                size_min = NULL, size_max = NULL,  sex = "female") %>%
-  group_by(YEAR) %>%
-  reframe(ABUND = sum(ABUNDANCE)/1e6) %>% # convert to kt
-  dplyr::select(YEAR, ABUND)
-
-pimm<- imm$ABUND/all$ABUND
-pimm3545<- imm_3545$ABUND/all$ABUND
-
-cor(cohort$ABUND, pimm) # cohort strength vs prop immature
-cor(cohort$ABUND, pimm3545) # cohort strength vs prop immature 3545
-cor(cohort$ABUND, all$ABUND) # cohort strength vs all females
-
-
-
-# mature female abundance
-matfem <-  crabpack::calc_bioabund(crab_data = spec.dat.sel, species = "SNOW", 
-                                                size_min = NULL, size_max = NULL,  sex = "female", 
-                                                crab_category = c("mature_female")) %>%
-  group_by(YEAR) %>%
-  reframe(ABUND = sum(ABUNDANCE)/1e6) %>% # convert to kt
-  dplyr::select(YEAR, ABUND) %>%
-  mutate(cat = "Mature females")
-
-
-rbind(cohort, matfem) %>%
-  group_by(cat) %>%
-  mutate(ABUND_SCALED = scale(ABUND)) %>%
-  ungroup() %>%
-  filter(YEAR > 1988) %>%
-  full_join(., expand.grid(YEAR = seq(min(.$YEAR), max(.$YEAR)), cat = unique(.$cat))) -> plot.dat
-
-
-ggplot(plot.dat, aes(YEAR, ABUND_SCALED, color = cat))+
-  geom_point(size = 2)+
-  geom_line(linewidth = 1)+
-  theme_bw()+
-  scale_color_manual(values = c("#8566B1", "#ABC4DE"), name = "")+
-  xlab("Year")+
-  ylab("Scaled abundance (millions)")+
-  theme(
-    legend.position = c(0.2, 0.99),   # x, y in npc (0–1)
-    legend.justification = c("left", "top"),
-    legend.background = element_rect(fill = NA, color = NA),
-    legend.title = element_blank(),
-    axis.text = element_text(size = 12),
-    axis.title = element_text(size = 12),
-    strip.text = element_text(size = 12),
-    legend.text= element_text(size =10)) -> female.plot 
+    axis.text            = element_text(size = 7),
+    axis.title           = element_text(size = 7),
+    strip.text.x = element_text(
+      size = 5,
+      margin = margin(t = 2, b = 2, unit = "pt")),
+    legend.text          = element_text(size = 14),
+    panel.grid.major = element_line(linewidth = 0.2),
+    panel.grid.minor = element_line(linewidth = 0.1)) -> male.plot
 
 # Big fig 1 ----
 #study site, ice time series, and exploitation rate time series. Then one panel plotting male abundance 
@@ -677,12 +640,23 @@ ggplot(plot.dat, aes(YEAR, ABUND_SCALED, color = cat))+
 #study site, ice time series, and exploitation rate time series. Then one panel plotting male abundance 
 # (pre-maturity / 40-60mm, >95, and >101) - all of these scaled so highest abundance year = 1. 
 # Then one panel for female abundance (35-45 mm and mature) also scaled to 1.  
-text_size <- 11
+text_size <- 7
+
+
+
 
 # Bottom two left panels: shared year axis
 left_timeseries <- (
-  ice.plot /
-    exp.rate
+  (ice.plot +
+     theme(
+       plot.margin = margin(t = 3, r = 5.5, b = 2, l = 5.5,
+                            unit = "pt")
+     )) /
+    (exp.rate +
+       theme(
+         plot.margin = margin(t = 2, r = 5.5, b = 5.5, l = 5.5,
+                              unit = "pt")
+       ))
 ) +
   plot_layout(
     heights = c(1, 1),
@@ -695,38 +669,72 @@ pleft <- (
   study_site /
     left_timeseries
 ) +
-  plot_layout(heights = c(1.01, 1))
+  plot_layout(heights = c(1.01, 1)) &
+  theme(plot.margin = margin(r = 1, t = NA, b = NA, l = NA))
+
 # Two equal-height facets on the right
 # Use this if male.plot is a faceted ggplot
 pright <- male.plot +
   theme(
     aspect.ratio = NULL,
     panel.spacing.y = grid::unit(0.4, "lines")
-  )
+  ) &
+  theme(plot.margin = margin(l = 1, t = NA, r = NA, b = NA),
+        axis.title.y = element_text(
+          size = 6,
+          margin = margin(r = 0, unit = "pt")
+        ))
 
-# Equal-width columns
+
+
 fig1 <- (
   (pleft | pright) +
-    plot_layout(widths = c(1, 1))
+    plot_layout(widths = c(1, 1), heights = c(1.25, 1))
 ) &
   theme(
     text          = element_text(size = text_size),
-    axis.text     = element_text(size = text_size),
-    axis.title    = element_text(size = text_size),
-    strip.text    = element_text(size = text_size),
+    axis.text     = element_text(size = 5),
+    axis.title    = element_text(size = 5),
+    strip.text    = element_text(size = 5),
     legend.text   = element_text(size = text_size),
     legend.title  = element_text(size = text_size),
     plot.title    = element_text(size = text_size),
     plot.subtitle = element_text(size = text_size),
     plot.caption  = element_text(size = text_size),
-
-    plot.margin = margin(5, 5, 5, 5)
   )
 
-fig1
+# Remove automatic tags
+fig1_untagged <- (
+  fig1 +
+    plot_annotation(tag_levels = NULL)
+) &
+  theme(
+    plot.tag = element_blank()
+  )
 
+# Position all letters on the completed figure
+# Coordinates are starting values based on your screenshot
+label_positions <- data.frame(
+  label = c("A", "B", "C", "D", "E"),
+  x = c(0.125, 0.12, 0.12, 0.58, 0.58),
+  y = c(0.92, 0.49, 0.31, 0.962, 0.54)
+)
 
-ggsave("./Maturity research/Figures/Fig1.png", height= 6, width = 8)
+fig1_final <- cowplot::ggdraw(fig1_untagged) +
+  cowplot::draw_plot_label(
+    label = label_positions$label,
+    x = label_positions$x,
+    y = label_positions$y,
+    hjust = 0,
+    vjust = 1,
+    size = 7,
+    fontface = "bold"
+  )
+
+fig1_final
+
+ggsave("./Maturity research/Figures/Fig1.tiff",  width = 85, height = 75, units = "mm", dpi = 1201,
+       compression = "lzw")
 
 # Covariate plot ----
 m.dat <- read.csv("./Maturity research/Output/SNOW_male_modeldata.csv") %>% 

@@ -513,6 +513,8 @@ mod <- gamm(
 
 saveRDS(mod, "./Maturity research/Models/SNOW_maleSAM_gamm.rda")
 
+mod <- readRDS("./Maturity research/Models/SNOW_maleSAM_gamm.rda")
+
 diagnose.gamm(mod)
 
 # plot facetted smooths
@@ -536,7 +538,7 @@ dat_pr_long <- lapply(smooth_cols, function(sc) {
 }) %>%
   bind_rows()
 
-ggplot(sm.dat, aes(x = value, y = .estimate)) +
+effect.plot <- ggplot(sm.dat, aes(x = value, y = .estimate)) +
   geom_ribbon(sm.dat, mapping = aes(ymin = .estimate + 2 * .se, ymax = .estimate - 2 * .se), fill = "cadetblue", alpha = 0.25)+
   geom_line(color = "cadetblue", linewidth = 1.25) +
   theme_bw()+
@@ -554,14 +556,32 @@ ggplot(sm.dat, aes(x = value, y = .estimate)) +
            inherit.aes = FALSE,
            sides = "b",
            alpha = 0.4) +
-  theme(axis.text = element_text(size = 14),
-        axis.title = element_text(size = 14),
-        strip.text = element_text(size = 14),
+  theme(axis.text = element_text(size = 12),
+        axis.title = element_text(size = 12),
+        strip.text = element_text(size = 12),
         aspect.ratio = 3/4,
         plot.margin = margin(t = 5, r = 5, b = 8, l = 5, unit = "mm"))
 
 
-ggsave("./Maturity research/Figures/SNOW_male_SAM_effectplots.png", width = 8, height = 4)
+effect.plot.labeled <-  cowplot::ggdraw(effect.plot) +
+  cowplot::draw_plot_label(
+    label = c("A", "B"),
+    x = c(0.135, 0.57),
+    y = c(0.9, 0.9),
+    hjust = 1,
+    vjust = 0.5,
+    size = 12,
+    fontface = "bold"
+  )
+
+effect.plot.labeled
+
+
+ggsave("./Maturity research/Figures/SNOW_male_SAM_effectplots.tiff", width = 170,
+       height = 85,
+       units = "mm",
+       dpi = 1200,
+       compression = "lzw")
 
 
 # PROP_INDUSTRY PREFERRED ----
@@ -863,7 +883,8 @@ p_acf/p_acf_yr
 
 ggsave("./Maturity research/Figures/pmat101_acf_modelcomparision.png", width = 8, height = 7)
 
-# smooth on a grid (as you already had)
+# smooth on a grid 
+mod <- readRDS("./Maturity research/Models/SNOW_malepmat101_exploitation_gam.rda")
 sm.dat <- smooth_estimates(mod) %>%
   tidyr::pivot_longer(cols = 6:ncol(.), names_to = "resp", values_to = "value") %>%
   filter(.smooth == "s(COHORT_ABUND)", !is.na(value))
@@ -897,9 +918,9 @@ ggplot(sm.dat, aes(x = value, y = .estimate)) +
            inherit.aes = FALSE,
            sides = "b",
            alpha = 0.4) +
-  theme(axis.text = element_text(size = 14),
-        axis.title = element_text(size = 14),
-        strip.text = element_text(size = 14),
+  theme(axis.text = element_text(size = 8),
+        axis.title = element_text(size = 8),
+        strip.text = element_text(size = 8),
         aspect.ratio = 3/4) -> cbund
 
 p.dat <- na.omit(df.dat)
@@ -917,14 +938,14 @@ obs_xy <- p.dat |>
 ggplot(preds, aes(x = LG_ABUND_avg2, y = EXP_RATE_avg2)) +
   geom_tile(aes(fill = pp)) +
   geom_contour(aes(z = pp), color = "darkgrey") +
-  metR::geom_text_contour(aes(z = pp), stroke = 0.2) +
+  metR::geom_text_contour(aes(z = pp), stroke = 0.2, size = 2) +
   # add observed covariate combinations
   geom_point(
     data  = obs_xy,        # or p.dat if you don’t want to aggregate
     aes(x = LG_ABUND_avg2,
         y = EXP_RATE_avg2),         # drop `size = n` if you want all points the same
     inherit.aes = FALSE,
-    size = 2,
+    size = 1,
     color = "hotpink",
     alpha = 0.8
   ) +
@@ -934,18 +955,36 @@ ggplot(preds, aes(x = LG_ABUND_avg2, y = EXP_RATE_avg2)) +
   xlab("Large male abundance (t, t-1)") +
   ylab("Exploitation rate (t, t-1)") +
   theme(
-    axis.text   = element_text(size = 14),
-    legend.text = element_text(size = 10),
-    legend.title= element_text(size = 11),
-    axis.title  = element_text(size = 14),
+    axis.text   = element_text(size = 8),
+    legend.text = element_text(size = 6),
+    legend.title= element_text(size = 7),
+    axis.title  = element_text(size = 8),
     legend.direction = "horizontal",
     legend.position  = "bottom",
     aspect.ratio = 3/4
   ) -> int
 
-cbund/int 
+fig_labeled <- (
+  (cbund / int) +
+    plot_annotation(tag_levels = "A")
+) &
+  theme(
+    plot.tag = element_text(
+      size = 10,
+      face = "bold",
+      hjust = 0,
+      vjust = 1
+    ),
+    plot.tag.position = c(0.03, 1.05)
+  )
 
-ggsave("./Maturity research/Figures/expl_pmat101.png", width = 6, height = 8)
+fig_labeled
+
+ggsave("./Maturity research/Figures/expl_pmat101.tiff", width = 85,
+       height = 113.33,
+       units = "mm",
+       dpi = 1200,
+       compression = "lzw")
 
 
 

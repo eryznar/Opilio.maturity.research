@@ -568,6 +568,8 @@ mod <- gamm(
 )
 saveRDS(mod, "./Maturity research/Models/SNOW_femaleSAM_gamm.rda")
 
+
+mod <- readRDS("./Maturity research/Models/SNOW_femaleSAM_gamm.rda")
 diagnose.gamm(mod)
 
 # plot facetted smooths
@@ -603,14 +605,18 @@ ggplot(sm.dat, aes(x = value, y = .estimate)) +
            inherit.aes = FALSE,
            sides = "b",
            alpha = 0.4) +
-  theme(axis.text = element_text(size = 14),
-        axis.title = element_text(size = 14),
-        strip.text = element_text(size = 14),
+  theme(axis.text = element_text(size = 12),
+        axis.title = element_text(size = 12),
+        strip.text = element_text(size = 12),
         aspect.ratio = 3/4,
         plot.margin = margin(t = 5, r = 5, b = 8, l = 5, unit = "mm"))
 
 
-ggsave("./Maturity research/Figures/SNOW_female_SAM_effectplots.png", width = 8, height = 4)
+ggsave("./Maturity research/Figures/SNOW_female_SAM_effectplots.tiff", width = 170,
+       height = 85,
+       units = "mm",
+       dpi = 1200,
+       compression = "lzw")
 
 # ------------------------------------------
 ## PMAT_5565
@@ -982,6 +988,9 @@ acf(mod$residuals)
 
 saveRDS(mod, "./Maturity research/Models/SNOW_femalepmat5565_gam.rda")
 
+
+mod <- readRDS("./Maturity research/Models/SNOW_femalepmat5565_gam.rda")
+
 # plot facetted smooths
 sm.dat <- smooth_estimates(mod) %>%
   pivot_longer(., cols = 6:ncol(.), names_to = "resp", values_to = "value") %>%
@@ -1006,7 +1015,7 @@ dat_pr_long <- lapply(smooth_cols, function(sc) {
   bind_rows()
 
 
-ggplot(sm.dat, aes(x = value, y = .estimate)) +
+effect.plot <- ggplot(sm.dat, aes(x = value, y = .estimate)) +
   geom_ribbon(sm.dat, mapping = aes(ymin = .estimate + 2 * .se, ymax = .estimate - 2 * .se), fill = "cadetblue", alpha = 0.25)+
   geom_line(color = "cadetblue", linewidth = 1.25) +
   theme_bw()+
@@ -1024,10 +1033,27 @@ ggplot(sm.dat, aes(x = value, y = .estimate)) +
            inherit.aes = FALSE,
            sides = "b",
            alpha = 0.4) +
-  theme(axis.text = element_text(size = 14),
-        axis.title = element_text(size = 14),
-        strip.text = element_text(size = 14),
+  theme(axis.text = element_text(size = 12),
+        axis.title = element_text(size = 12),
+        strip.text = element_text(size = 12),
         aspect.ratio = 3/4,
         plot.margin = margin(t = 5, r = 5, b = 8, l = 5, unit = "mm"))
 
-ggsave("./Maturity research/Figures/SNOW_female_pmat5565_effectplots.png", width = 8, height = 4)
+effect.plot.labeled <-  cowplot::ggdraw(effect.plot) +
+  cowplot::draw_plot_label(
+    label = c("A", "B"),
+    x = c(0.125, 0.56),
+    y = c(0.9, 0.9),
+    hjust = 1,
+    vjust = 0.5,
+    size = 12,
+    fontface = "bold"
+  )
+
+effect.plot.labeled
+
+ggsave("./Maturity research/Figures/SNOW_female_pmat5565_effectplots.tiff", width = 170,
+       height = 85,
+       units = "mm",
+       dpi = 1200,
+       compression = "lzw", bg = "white")
