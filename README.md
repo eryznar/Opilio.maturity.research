@@ -1,1 +1,1 @@
-Data, code, and figures to evaluate changing size at maturity for snow crab in the eastern Bering Sea. 
+Data, code, and figures to evaluate changing size at maturity for snow crab in the eastern Bering Sea. This repository supports the publication Ryznar, E.R., Fedewa, E.J., and Litzow, M.A. Mate availability and competition influence size at maturity in Bering Sea snow crab. _In Press_ at ICES JMS. 
